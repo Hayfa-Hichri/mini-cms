@@ -26,7 +26,7 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('posts.index')->with('success', 'Vous êtes connecté.');
+        return redirect()->intended(route('posts.index'))->with('success', 'Vous êtes connecté.');
     }
 
     public function destroy(Request $request): RedirectResponse
