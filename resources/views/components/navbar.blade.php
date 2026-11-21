@@ -6,5 +6,18 @@
         <x-nav-link to="posts.index" match="posts.*">Articles</x-nav-link>
         <x-nav-link to="time">Heure</x-nav-link>
         <x-nav-link to="about">À propos</x-nav-link>
+
+        @auth
+            <span class="ml-auto text-sm text-gray-600">{{ auth()->user()->name }}</span>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-100">Déconnexion</button>
+            </form>
+        @else
+            <div class="ml-auto flex items-center gap-2">
+                <x-nav-link to="login">Connexion</x-nav-link>
+                <x-nav-link to="register">Inscription</x-nav-link>
+            </div>
+        @endauth
     </nav>
 </header>
