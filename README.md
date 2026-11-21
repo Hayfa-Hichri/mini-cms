@@ -158,3 +158,60 @@ Back-office des catégories et des tags, messages de validation en français, pa
 ![Barre de navigation d'un utilisateur connecté, avec le message « Vous êtes connecté. »](screenshots/s11-connexion.png)
 
 ![Page 403 quand un auteur ouvre la modification de l'article d'un autre auteur](screenshots/s11-interdit.png)
+
+package com.example.api.config;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+/**
+ * Configuration de sécurité pour une API REST stateless (JWT / OAuth2 Resource Server).
+ *
+ * Dépendances Maven requises :
+ *  - spring-boot-starter-security
+ *  - spring-boot-starter-oauth2-resource-server
+ *
+ * application.yml :
+ *  spring.security.oauth2.resourceserver.jwt.issuer-uri: https://votre-issuer
+ *  app.cors.allowed-origins: https://votre-frontend.com
+ */
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity // permet @PreAuthorize("hasRole('ADMIN')") sur les méthodes
+public class SecurityConfig {
+
+## Comparaison avec le starter kit Livewire
+
+| Critère | Mini-CMS (authentification manuelle) | Starter kit Livewire |
+|---|---|---|
+| Routes d'authentification | routes/web.php /inscription, /connexion, /deconnexion | Déjà déclarées par le kit |
+| Inscription | Contrôleur et Form Request écrits à la main, mot de passe haché, connexion automatique | Composant Livewire prêt à l'emploi, avec validation |
+| Connexion | Auth::attempt(), session()->regenerate(), intended() et case « se souvenir de moi » codés à la main | Fournie, avec les mêmes protections déjà intégrées |
+| Déconnexion | Route POST avec logout(), invalidate() et regenerateToken() | Fournie (bouton dans le menu utilisateur) |
+| Limitation des tentatives | Absente, à ajouter soi-même (RateLimiter) | Incluse : trop d'échecs bloquent temporairement la connexion |
+| Mot de passe oublié | Absent | Inclus (lien envoyé par e-mail, puis réinitialisation) |
+| Vérification de l'e-mail | Absente | Disponible, activable avec MustVerifyEmail |
+| Double authentification | Absente | Incluse (application d'authentification et codes de secours) |
+| Rôles et autorisations | Faits maison : middleware admin, Gate manage-tags, PostPolicy | Non fournis : le kit gère l'identité, pas les rôles, il faut les ajouter soi-même |
+| Tests | AdminAccessTest, PostVisibilityTest et AuthorizationTest, écrits par toi | Tests d'authentification déjà fournis (inscription, connexion, réinitialisation) |
+
+Ce que je garderais du kit dans un vrai projet : le starter kit couvre un périmètre d'authentification nettement plus large (mot de passe oublié, vérification de l'e-mail, double authentification, limitation des tentatives) pour un volume de code beaucoup plus faible. L'approche manuelle a un autre intérêt : elle rend visibles les mesures de sécurité une par une, comme le hachage du mot de passe, regenerate() après la connexion, puis invalidate() et regenerateToken() à la déconnexion. Ni l'une ni l'autre ne prend en charge les rôles : les Gates et les Policies restent à écrire dans les deux cas. Enfin, la faiblesse la plus sérieuse de Mini-CMS est l'absence de limitation des tentatives de connexion, car un robot peut essayer des mots de passe indéfiniment sans être bloqué.

@@ -1,0 +1,5 @@
+# Session 12 - Défi
+
+1. Pourquoi role n'est-il pas dans #[Fillable], et comment votre contrôleur le modifie-t-il quand même ?
+Aujourd'hui, le contrôleur d'inscription ne passe que name, email et password à create() : un champ role ajouté à la main dans la requête est donc ignoré. Laisser role en dehors de #[Fillable] ajoute une protection durable : même si un développeur passe plus tard $request->all(), ou si une règle role apparaît dans une Form Request, l'attribut ne peut pas être affecté en masse. Pour modifier le rôle, le contrôleur du niveau 1 l'affecte explicitement à partir d'une valeur validée, après avoir vérifié la policy, puis appelle save().
+2. Pourquoi le callback de Gate::before doit-il renvoyer null, et non Retourner false est une réponse définitive : Laravel refuserait toute action à un auteur, y compris la modification de ses propres articles. Retourner null signifie « pas d'avis » : Laravel continue l'examen et s'en remet au Gate ou à la méthode de la Policy concernés.
